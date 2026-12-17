@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خدمات و فروش فروت بلاکس فروت و کینگ لگسی</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#111827;color:white;padding:18px 16px;position:sticky;top:0;z-index:10}
+.header{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:22px;font-weight:bold}
+.cart{background:#fff;color:#111827;border:0;border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer}
+main{max-width:1000px;margin:auto;padding:20px 14px}
+.hero{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:white;border-radius:20px;padding:28px 20px;margin-bottom:20px}
+.hero h1{margin:0 0 8px;font-size:28px;line-height:1.7}
+.hero p{margin:0;opacity:.9}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:0;background:#eee;padding:11px 16px;border-radius:10px;font-size:16px;cursor:pointer}
+.tab.active{background:#111827;color:#fff}
+.subtabs{display:none;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.subtabs.show{display:flex}
+.subtab{border:0;background:#eee;padding:9px 14px;border-radius:10px;font-size:15px;cursor:pointer}
+.subtab.active{background:#4f46e5;color:#fff}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin-bottom:18px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.card{background:white;border-radius:16px;padding:14px;box-shadow:0 3px 14px #00000010}
+.pic{height:150px;background:#eef0f5;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:55px;margin-bottom:12px}
+.card h3{margin:5px 0 8px}
+.price{font-weight:bold;margin-bottom:12px}
+button.add{width:100%;border:0;border-radius:10px;padding:11px;background:#4f46e5;color:white;font-size:15px;cursor:pointer}
+.panel{display:none;position:fixed;inset:0;background:#0008;z-index:20}
+.box{background:white;width:min(92%,500px);max-height:85vh;overflow:auto;border-radius:18px;margin:7vh auto;padding:20px}
+.box h2{margin-top:0}
+.item{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:12px 0}
+.close{float:left;border:0;background:#eee;border-radius:9px;padding:8px 12px;cursor:pointer}
+.checkout{width:100%;margin-top:15px;padding:13px;border:0;border-radius:11px;background:#16a34a;color:white;font-size:16px;cursor:pointer}
+.empty{text-align:center;color:#777;padding:25px}
+</style>
+</head>
+
+<body>
+<header>
+<div class="header">
+<div class="logo">🛍️ خدمات و فروش فروت بلاکس فروت و کینگ لگسی</div>
+<button class="cart" onclick="openCart()">🛒 سبد خرید (<span id="count">0</span>)</button>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<h1>به خدمات و فروش فروت بلاکس فروت و کینگ لگسی خوش آمدید</h1>
+<p>کینگ لگسی و بلاکس فروت — خدمات و فروش</p>
+</section>
+
+<div class="tabs">
+<button id="kingTab" class="tab active" onclick="setGame('کینگ لگسی')">👑 کینگ لگسی</button>
+<button id="bloxTab" class="tab" onclick="setGame('بلاکس فروت')">🍎 بلاکس فروت</button>
+</div>
+
+<div id="bloxSubtabs" class="subtabs">
+<button id="bloxServices" class="subtab active" onclick="setCategory('خدمات')">🛠️ خدمات</button>
+<button id="bloxFruits" class="subtab" onclick="setCategory('فروت')">🍎 فروت</button>
+</div>
+
+<div id="kingSubtabs" class="subtabs show">
+<button id="kingServices" class="subtab active" onclick="setCategory('خدمات')">🛠️ خدمات</button>
+<button id="kingFruits" class="subtab" onclick="setCategory('فروت')">🍇 فروت</button>
+</div>
+
+<input id="search" class="search" placeholder="🔎 جستجوی محصول..." oninput="renderProducts()">
+<section id="products" class="products"></section>
+</main>
+
+<div id="panel" class="panel">
+<div class="box">
+<button class="close" onclick="closeCart()">بستن</button>
+<h2>🛒 سبد خرید</h2>
+<div id="cartItems"></div>
+<div id="total" style="font-weight:bold;margin-top:15px"></div>
+<button class="checkout" onclick="checkout()">ثبت سفارش و پرداخت</button>
+</div>
+</div>
+
+<script>
+const products = [
+{id:1,game:"کینگ لگسی",category:"فروت",name:"ایربوس (Erebus)",price:400,icon:"🍇"},
+{id:2,game:"کینگ لگسی",category:"خدمات",name:"لول‌آپ هر ۱۰۰ لول",price:25,icon:"🆙"},
+
+{id:3,game:"بلاکس فروت",category:"خدمات",name:"لول‌آپ هر ۱۰۰ لول",price:50000,icon:"🆙"},
+{id:4,game:"بلاکس فروت",category:"خدمات",name:"استخوان هر ۲۵۰ تا",price:75000,icon:"🦴"},
+{id:5,game:"بلاکس فروت",category:"خدمات",name:"مستری سورد هر ۱۰۰ تا",price:50000,icon:"⚔️"},
+{id:6,game:"بلاکس فروت",category:"خدمات",name:"مستری گان هر ۱۰۰ تا",price:75000,icon:"🎯"},
+{id:7,game:"بلاکس فروت",category:"خدمات",name:"مستری فروت M1‌دار هر ۱۰۰ تا",price:50000,icon:"🍎"},
+{id:8,game:"بلاکس فروت",category:"خدمات",name:"مستری فروت بدون M1 هر ۱۰۰ تا",price:90000,icon:"🍎"}
+];
+
+let currentGame="کینگ لگسی";
+let currentCategory="خدمات";
+let cart=[];
+
+function money(n){
+return n.toLocaleString("fa-IR")+" تومان";
+}
+
+function setGame(game){
+currentGame=game;
+currentCategory="خدمات";
+document.getElementById("search").value="";
+
+document.getElementById("kingTab").classList.toggle("active",game==="کینگ لگسی");
+document.getElementById("bloxTab").classList.toggle("active",game==="بلاکس فروت");
+
+document.getElementById("kingSubtabs").classList.toggle("show",game==="کینگ لگسی");
+document.getElementById("bloxSubtabs").classList.toggle("show",game==="بلاکس فروت");
+
+updateSubtabButtons();
+renderProducts();
+}
+
+function setCategory(category){
+currentCategory=category;
+updateSubtabButtons();
+renderProducts();
+}
+
+function updateSubtabButtons(){
+document.getElementById("kingServices").classList.toggle("active",currentCategory==="خدمات");
+document.getElementById("kingFruits").classList.toggle("active",currentCategory==="فروت");
+document.getElementById("bloxServices").classList.toggle("active",currentCategory==="خدمات");
+document.getElementById("bloxFruits").classList.toggle("active",currentCategory==="فروت");
+}
+
+function renderProducts(){
+const q=document.getElementById("search").value.trim().toLowerCase();
+
+const list=products.filter(p =>
+p.game===currentGame &&
+p.category===currentCategory &&
+p.name.toLowerCase().includes(q)
+);
+
+document.getElementById("products").innerHTML=list.map(p=>`
+<div class="card">
+<div class="pic" style="font-size:72px;background:linear-gradient(135deg,#eee8ff,#d8c7ff)">${p.icon}</div>
+<h3>${p.name}</h3>
+<div style="font-size:13px;color:#666;margin-bottom:8px">${p.game} ← ${p.category}</div>
+<div class="price">${money(p.price)}</div>
+<button class="add" onclick="addToCart(${p.id})">افزودن به سبد</button>
+</div>
+`).join("") || '<div class="empty">محصولی در این بخش وجود ندارد.</div>';
+}
+
+function addToCart(id){
+const p=products.find(x=>x.id===id);
+cart.push(p);
+updateCount();
+alert("محصول به سبد خرید اضافه شد.");
+}
+
+function updateCount(){
+document.getElementById("count").textContent=cart.length;
+}
+
+function openCart(){
+document.getElementById("panel").style.display="block";
+renderCart();
+}
+
+function closeCart(){
+document.getElementById("panel").style.display="none";
+}
+
+function renderCart(){
+const area=document.getElementById("cartItems");
+
+if(!cart.length){
+area.innerHTML='<div class="empty">سبد خرید خالی است.</div>';
+document.getElementById("total").textContent="";
+return;
+}
+
+area.innerHTML=cart.map((p,i)=>`
+<div class="item">
+<span>${p.icon} ${p.name}</span>
+<span>${money(p.price)} <button onclick="removeItem(${i})">❌</button></span>
+</div>
+`).join("");
+
+const total=cart.reduce((s,p)=>s+p.price,0);
+document.getElementById("total").textContent="مجموع: "+money(total);
+}
+
+function removeItem(i){
+cart.splice(i,1);
+updateCount();
+renderCart();
+}
+
+function checkout(){
+if(!cart.length){
+alert("سبد خرید خالی است.");
+return;
+}
+alert("این نسخه آزمایشی است. درگاه پرداخت را بعداً به سایت وصل می‌کنیم.");
+}
+
+renderProducts();
+</script>
+</body>
+</html>
